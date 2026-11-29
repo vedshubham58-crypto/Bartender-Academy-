@@ -320,11 +320,19 @@ def article(name):
     return ("an " if name[:1].lower() in "aeiou" else "a ") + name
 
 
+# Formats the automatic schedule rotates through on Wednesday and Friday. Narrated formats
+# (whatif, regulars) are left out: their voice script needs Shubham's OK first.
+ROTATION = ["guest", "cinematic", "pov", "learn"]
+
+
 def format_for(date):
-    # Monday, Wednesday, Friday get the next format in turn, so it never repeats back to back.
+    # Monday is always "spot the mistake" (the best performer so far). Wednesday and Friday take
+    # the next format in turn, so no format ever runs twice in a row.
+    if date.weekday() == 0:
+        return "mistake"
     iso = date.isocalendar()
-    slot = {0: 0, 2: 1, 4: 2}.get(date.weekday(), date.weekday() % 3)
-    return FORMATS[(iso[1] * 3 + slot) % len(FORMATS)]
+    slot = 0 if date.weekday() <= 2 else 1
+    return ROTATION[(iso[1] * 2 + slot) % len(ROTATION)]
 
 
 def main():
