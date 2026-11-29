@@ -39,6 +39,10 @@ sensors/enable_accelerometer=true
 
 [rendering]
 
+reflections/reflection_atlas/reflection_count=2
+reflections/reflection_atlas/reflection_size=128
+reflections/reflection_atlas/reflection_size.mobile=128
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

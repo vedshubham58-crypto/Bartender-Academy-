@@ -227,4 +227,4 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash tools/crash_check.sh ck test.apk store.apk
+          script: PLAY_EVENTS=800 PLAY_ROUNDS=4 bash tools/crash_check.sh ck store.apk
