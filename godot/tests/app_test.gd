@@ -53,6 +53,23 @@ func _ready() -> void:
 		if a.begins_with("--drinks="):
 			order = Array(a.substr(9).split(","))
 	var all_shots := "--shots" in args
+	var shifts := 1
+	for a in args:
+		if a.begins_with("--shifts="):
+			shifts = int(a.substr(9))
+	for sh in shifts - 1:
+		# whole shifts back to back, like a player going NEXT SHIFT again and again
+		for k in 4:
+			await _new_guest_order(k % 4, order[(sh * 4 + k) % order.size()])
+			await make(k % 4, false)
+		main.shift_left = 0.0
+		await _secs(2.0)
+		print("shift %d done: nodes %d, objects %d, mem %.1f MB, video %.1f MB, textures %d" % [sh + 1,
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
+			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		main.start_shift()
+		await _secs(1.0)
 	for k in range(first, mini(order.size(), first + count)):
 		var gi := k % 4
 		var g: Dictionary = main.guests[gi]
@@ -237,7 +254,19 @@ func make(gi: int, shots: bool) -> void:
 	await _secs(0.9)
 	if shots:
 		await shot(id + "_served")
-	print("served %s, coins %d" % [id, Save.coins])
+	print("served %s, coins %d, nodes %d, objects %d, mem %.1f MB, video %.1f MB" % [id, Save.coins,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+
+
+func _new_guest_order(gi: int, id: String) -> void:
+	var g: Dictionary = main.guests[gi]
+	if g.served:
+		g.served.queue_free()
+		g.served = null
+	g.order = Recipes.drink(id)
+	g.patience = 100.0
+	await _frames(2)
 
 
 ## A breath between steps (the promo recorder slows down here so each step can be seen).
