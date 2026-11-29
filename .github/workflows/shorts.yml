@@ -15,7 +15,7 @@ on:
         description: How many clips
         default: "1"
       format:
-        description: guest, cinematic, learn, pov, or all (empty = next in turn)
+        description: mistake, guess, day1v30, guest, cinematic, learn, pov, whatif, regulars, or all (empty = next in turn)
         default: ""
       cta:
         description: Line on the end card
