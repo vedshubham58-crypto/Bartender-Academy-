@@ -10,6 +10,10 @@ extends "res://tests/app_test.gd"
 ##   learn      one drink, each step written out as it happens, the home recipe at the end
 ##   mistake    one drink made with one deliberate mistake (wrong garnish, ice or rim) for
 ##              bartenders to spot in the comments; the answer goes to the stats file
+##   guess      guess the cocktail: no name anywhere, only the ingredients as they go in; the
+##              name is revealed on the finished drink at the end
+##   day1       half of "Day 1 vs Day 30": one drink, slow and way over the line (steam out of the ears)
+##   day30      the other half: the same drink, fast and perfect, for the secret Legendary Serve
 ##   regulars   comedy: guests every bartender knows ("Strong, but not too strong")
 ##   whatif     "What happens if...": way too much spirit (steam out of the ears), far too little
 ##              (a green "yuck"), then a flawless fast drink for the secret Legendary Serve.
@@ -64,8 +68,9 @@ const SHOTS := {
 	"top": [Vector3(-0.05, 1.8, -1.3), Vector3(-0.05, 1.68, -1.22), Vector3(0.0, 1.12, -0.89), 40.0],
 	"low": [Vector3(-0.8, 1.27, -1.22), Vector3(-0.7, 1.26, -1.15), Vector3(0.0, 1.18, -0.88), 36.0],
 	# over the guest's head (not through it), so their raised glass never covers the bartender
-	"guest1": [Vector3(-0.15, 2.08, -2.15), Vector3(-0.12, 2.04, -2.0), Vector3(0.05, 1.25, 0.0), 48.0],
-	"guest2": [Vector3(0.75, 2.08, -2.15), Vector3(0.72, 2.04, -2.0), Vector3(-0.05, 1.25, 0.0), 48.0],
+	# (aimed a little high, so the guest's own hands resting on the bar stay out of the picture)
+	"guest1": [Vector3(-0.15, 2.08, -2.15), Vector3(-0.12, 2.04, -2.0), Vector3(0.05, 1.5, 0.0), 48.0],
+	"guest2": [Vector3(0.75, 2.08, -2.15), Vector3(0.72, 2.04, -2.0), Vector3(-0.05, 1.5, 0.0), 48.0],
 	"slide1": [Vector3(-1.95, 1.3, -1.0), Vector3(-1.8, 1.28, -1.02), Vector3(-0.45, 1.15, -1.15), 38.0],
 	"slide2": [Vector3(1.95, 1.3, -1.0), Vector3(1.8, 1.28, -1.02), Vector3(0.45, 1.15, -1.15), 38.0],
 }
@@ -113,7 +118,7 @@ func _ready() -> void:
 	var f: String = opts.format
 	var film := f != "pov"
 	var ids: PackedStringArray = opts.drinks.split(",")
-	if f == "learn" or f == "mistake":
+	if f in ["learn", "mistake", "guess", "day1", "day30"]:
 		ids = ids.slice(0, 1)
 	if f == "whatif":
 		while ids.size() < 3:
@@ -146,6 +151,11 @@ func _ready() -> void:
 			answer = m[2]
 		g.order = d
 		g.patience = 100.0
+		if f == "day1":
+			pour_extra = 24.0
+		elif f == "day30":
+			Save.made[d.id] = 5
+			Save.best[d.id] = 3.0
 		if f == "whatif":
 			pour_extra = WHATIF[k][1]
 			if k == 2:
@@ -192,6 +202,16 @@ func _ready() -> void:
 				_vo(WHATIF_END, 4.0, 0.2)
 			made.append({"id": ids[k], "name": d.name, "method": d.get("method", ""), "home": d.get("home", [])})
 			continue
+		if f == "day1" or f == "day30":
+			pour_extra = 0.0
+			await _secs(1.2) # the drink lands first
+			_face_gi = gi
+			_cut("face", 4.6)
+			events.append({"at": _now(), "end": _now() + 4.6, "kind": "react", "text": ""})
+			await _secs(4.6)
+			_pov()
+			made.append({"id": ids[k], "name": d.name, "method": d.get("method", ""), "home": d.get("home", [])})
+			continue
 		if f == "guest":
 			_say(THANKS[k % THANKS.size()].replace("%s", d.name), 2.0, 0.6)
 		elif f == "regulars":
@@ -206,6 +226,8 @@ func _ready() -> void:
 
 		elif f == "learn":
 			_say("Make it at home: full recipe in the caption", 2.6, 0.2)
+		elif f == "guess":
+			answer = d.name
 		made.append({"id": ids[k], "name": d.name, "method": d.get("method", ""), "home": d.get("home", [])})
 		# the last line needs to be read before the end card comes up
 		await _secs((5.4 if k == ids.size() - 1 else 2.4) if film else 1.4)
@@ -250,7 +272,8 @@ func _process(delta: float) -> void:
 	if main == null or pcam == null:
 		return
 	var f: String = opts.format
-	main.quiet_lines = _shot != "" # a floating line over a close-up gets cut off at the edges
+	# a floating line over a close-up gets cut off at the edges (guess: it would say the name)
+	main.quiet_lines = _shot != "" or f == "guess"
 	# your own body is posed for your eyes only: seen from a guest's seat its arms float and
 	# twist round the station, so outside shots leave it out
 	main.hide_me = _shot != ""
@@ -267,14 +290,14 @@ func _process(delta: float) -> void:
 			if not st.is_empty():
 				st[-1].end = _now()
 			_cut("slide%d" % _serving_to, 3.0)
-		elif f != "pov":
+		elif f not in ["pov", "day1", "day30"]: # split screen: stay in your own view, no giant guest hands
 			_cut("slide%d" % _serving_to if f == "cinematic" else "guest%d" % _serving_to, 3.2)
 	# your bartender has no head in your own view; outside views need it back
 	var sk: Skeleton3D = main.me.s
 	sk.set_bone_pose_scale(People.bone(sk, "Neck"), Vector3.ONE * (0.001 if _shot == "" else 1.0))
 	if _shot == "":
 		main.cam.make_current()
-		main.hud.visible = f in ["pov", "guest", "mistake", "regulars", "whatif"]
+		main.hud.visible = f in ["pov", "guest", "mistake", "regulars", "whatif", "day1", "day30"]
 		return
 	var k := clampf(_shot_t / _shot_len, 0.0, 1.0)
 	k = k * k * (3.0 - 2.0 * k)
@@ -309,13 +332,17 @@ func _process(delta: float) -> void:
 	main.hud.visible = false
 
 
-## Spot-the-mistake: a slow close-up of the finished drink on the mat before it goes out.
+## Spot-the-mistake and guess-the-cocktail: a slow close-up of the finished drink on the mat
+## before it goes out.
 func _before_serve() -> void:
-	if opts.format != "mistake":
+	if opts.format != "mistake" and opts.format != "guess":
 		return
 	_close = main.glass_node
+	for e in events:
+		if e.kind == "step" and e.end > _now():
+			e.end = _now() # the last step's line ends here, so the question comes now
 	_cut("close", 4.2)
-	_say("Something here is wrong. Can you spot it?", 3.8, 0.3)
+	_say("Something here is wrong. Can you spot it?" if opts.format == "mistake" else "So... which cocktail is it?", 3.8, 0.3)
 	await _secs(4.2)
 	_pov()
 
@@ -324,6 +351,10 @@ func _between_steps() -> void:
 	match opts.format:
 		"learn":
 			await _secs(1.3)
+		"guess":
+			await _secs(0.6)
+		"day1":
+			await _secs(1.1) # slow and unsure
 		"cinematic", "guest", "regulars":
 			await _secs(0.4)
 		"mistake":
@@ -346,7 +377,7 @@ func _on_step(cur: Dictionary) -> void:
 	var s: Dictionary = cur.step if cur.has("step") else {}
 	if s.is_empty():
 		return
-	if f == "learn":
+	if f == "learn" or f == "guess":
 		var n := events.filter(func(e): return e.kind == "step").size() + 1
 		if n > 1:
 			events[-1].end = _now()
@@ -360,16 +391,23 @@ func _on_step(cur: Dictionary) -> void:
 			_pov()
 		"mistake":
 			# a clear look at glass, rim, ice and garnish so the mistake can be seen
+			# (shaking stays in your own view: from the side there is no bartender body shaking,
+			# only guests' hands on the bar)
 			if s.t in ["rim", "ice", "garnish"]:
 				_cut("top" if s.t != "rim" else "low", 3.0)
-			elif s.t in ["shake", "muddle"]:
-				_cut("side", 3.0)
 			else:
 				_pov()
 		"guest", "regulars":
 			# your own view all the way through the making: from outside there is no bartender
 			# body that really shakes or muddles, so an outside angle would show idle hands
 			_pov()
+		"guess":
+			# your own view for anything the hands do (from outside there is no bartender body
+			# shaking or pouring), a look down at the glass for ice and garnish
+			if s.t in ["ice", "garnish", "rim"]:
+				_cut("top", 2.0)
+			else:
+				_pov()
 		"learn":
 			# close on the glass so every step is easy to see
 			if s.t in ["layer", "flame"]:
