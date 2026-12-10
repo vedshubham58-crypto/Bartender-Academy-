@@ -15,6 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: fails, format: whatif, drinks: "cosmopolitan,margarita,daiquiri", bartender: remy, theme: warm}
           - {name: abc-mojito, format: abc, drinks: "mojito", bartender: louise, theme: warm}
           - {name: abc-oldfashioned, format: abc, drinks: "old_fashioned", bartender: remy, theme: blue}
     steps:
@@ -36,7 +37,7 @@ jobs:
             --format=${{ matrix.format }} --drinks=${{ matrix.drinks }} --bartender=${{ matrix.bartender }} \
             --theme=${{ matrix.theme }} --portrait=1 --stats=$PWD/raw/${{ matrix.name }}.json || true
           # a lossless-enough copy that is much smaller than the raw AVI
-          ffmpeg -v error -y -i raw/${{ matrix.name }}.avi -c:v libx264 -crf 12 -preset fast -c:a aac -b:a 192k raw/${{ matrix.name }}.mp4
+          ffmpeg -v error -y -i raw/${{ matrix.name }}.avi -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 12 -preset fast -c:a aac -b:a 192k raw/${{ matrix.name }}.mp4
           rm raw/${{ matrix.name }}.avi
           ls -la raw
       - uses: actions/upload-artifact@v4
