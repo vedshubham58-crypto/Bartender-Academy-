@@ -15,9 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: fails, format: whatif, drinks: "cosmopolitan,margarita,daiquiri", bartender: remy, theme: warm}
-          - {name: speed, format: day30, drinks: "margarita", bartender: louise, theme: gold}
-          - {name: abc-negroni, format: abc, drinks: "negroni", bartender: louise, theme: blue}
+          - {name: abc-mojito, format: abc, drinks: "mojito", bartender: louise, theme: warm}
+          - {name: abc-oldfashioned, format: abc, drinks: "old_fashioned", bartender: remy, theme: blue}
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot, a virtual screen and ffmpeg

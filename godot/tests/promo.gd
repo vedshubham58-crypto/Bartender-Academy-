@@ -164,14 +164,20 @@ func _ready() -> void:
 			gi = [1, 2, 0][k]
 		if f == "abc":
 			gi = [1, 2, 0][k]
-			wrong = versions[k]
-			if wrong.is_empty():
+			if versions[k].is_empty():
 				answer = "ABC"[k]
 		var g: Dictionary = main.guests[gi]
 		if g.served:
 			g.served.queue_free()
 			g.served = null
 		var d := Recipes.drink(ids[k])
+		if f == "abc" and not versions[k].is_empty():
+			# the game always shows the right glass, ice and garnish: the wrong version is the
+			# recipe itself changed, like spot-the-mistake
+			d = d.duplicate(true)
+			for st in d.steps:
+				if versions[k].has(st.t):
+					st.v = versions[k][st.t]
 		if f == "mistake" and MISTAKES.has(ids[k]):
 			# the guest's copy of the recipe has one thing wrong, so the game makes it that way
 			var m: Array = MISTAKES[ids[k]]
@@ -260,7 +266,6 @@ func _ready() -> void:
 		elif f == "guess":
 			answer = d.name
 		if f == "abc":
-			wrong = {}
 			made.append({"id": ids[k], "name": d.name, "method": d.get("method", ""), "home": d.get("home", [])})
 			await _secs(0.8)
 			continue
