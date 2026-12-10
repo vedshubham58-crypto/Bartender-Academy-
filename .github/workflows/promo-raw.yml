@@ -1,0 +1,46 @@
+name: Promo raw footage
+
+# Temporary: records full-screen vertical game footage (no screen texts) for new Short
+# formats, in parallel, as artifacts. The clips are cut by hand from these.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/promo-raw.yml"]
+
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: fails, format: whatif, drinks: "cosmopolitan,margarita,daiquiri", bartender: remy, theme: warm}
+          - {name: speed, format: day30, drinks: "margarita", bartender: louise, theme: gold}
+          - {name: abc-negroni, format: abc, drinks: "negroni", bartender: louise, theme: blue}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot, a virtual screen and ffmpeg
+        run: |
+          mkdir -p ~/godot-editor && cd ~/godot-editor
+          curl -sSfLO https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -oq Godot_v4.5.1-stable_linux.x86_64.zip
+          sudo cp Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri > /dev/null
+      - run: godot --headless --path godot --import || true
+      - name: Record
+        run: |
+          mkdir -p raw
+          timeout 4200 xvfb-run -a -s "-screen 0 1280x1400x24" godot --path godot --rendering-method gl_compatibility \
+            --write-movie $PWD/raw/${{ matrix.name }}.avi --fixed-fps 30 --resolution 540x960 res://tests/promo.tscn -- \
+            --format=${{ matrix.format }} --drinks=${{ matrix.drinks }} --bartender=${{ matrix.bartender }} \
+            --theme=${{ matrix.theme }} --portrait=1 --stats=$PWD/raw/${{ matrix.name }}.json || true
+          # a lossless-enough copy that is much smaller than the raw AVI
+          ffmpeg -v error -y -i raw/${{ matrix.name }}.avi -c:v libx264 -crf 12 -preset fast -c:a aac -b:a 192k raw/${{ matrix.name }}.mp4
+          rm raw/${{ matrix.name }}.avi
+          ls -la raw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.name }}
+          path: raw/
