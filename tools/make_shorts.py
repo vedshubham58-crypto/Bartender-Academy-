@@ -21,6 +21,9 @@
 # Used by .github/workflows/shorts.yml (Monday, Wednesday and Friday).
 import argparse, datetime, json, os, random, subprocess, sys
 
+# Live on Google Play since 16 Dec 2026: every caption carries the store link.
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.vedshubham.bartenderacademy"
+
 FORMATS = ["guest", "mistake", "whatif", "cinematic", "regulars", "learn", "pov", "guess", "day1v30"]
 # Drinks the promo knows a deliberate mistake for (godot/tests/promo.gd MISTAKES).
 MISTAKE_DRINKS = ["negroni", "margarita", "espresso_martini", "old_fashioned", "mojito"]
@@ -433,7 +436,7 @@ def main():
     ap.add_argument("--godot", default="godot")
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--format", default="", help="guest, mistake, cinematic, regulars, learn, pov, or all (one of each)")
-    ap.add_argument("--cta", default="Coming soon on Google Play")
+    ap.add_argument("--cta", default="Free on Google Play")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--drinks", default="", help="comma-separated drink ids instead of the daily rotation")
     ap.add_argument("--voice", default=os.environ.get("PIPER_VOICE", ""), help="Piper .onnx voice for narrated formats")
@@ -478,7 +481,7 @@ def main():
         d1 = s["drinks"][0]["name"]
         d2 = s["drinks"][1]["name"] if len(s["drinks"]) > 1 else d1
         home = s["drinks"][0].get("home", [])
-        fill = {"d1": d1, "d2": d2, "a_d1": article(d1), "cta": a.cta,
+        fill = {"d1": d1, "d2": d2, "a_d1": article(d1), "cta": a.cta + "\n" + PLAY_URL,
                 "home": "\n".join(f"{i}. {h}" for i, h in enumerate(home, 1))}
         hook = rnd.choice(HOOKS[fmt]).format(**fill)
         name = os.path.join(a.out, f"bartender-{a.date}-{n}")
