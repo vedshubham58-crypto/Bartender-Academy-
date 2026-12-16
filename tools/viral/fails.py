@@ -49,7 +49,7 @@ c.seg(src, T["r3"], 2.4, speed=0.45, crop=FULL,
 e = [c.txt("Which drink would you send back?", 52, "white", "(w-text_w)/2", 520, "Outfit-Bold.ttf"),
      c.txt("BARTENDER:", 92, "white", "(w-text_w)/2", 760, "Boldonse-Regular.ttf"),
      c.txt("COCKTAIL ACADEMY", 74, GOLD, "(w-text_w)/2", 890, "Boldonse-Regular.ttf"),
-     c.txt("Coming soon on Google Play", 58, "white", "(w-text_w)/2", 1250, "Outfit-Bold.ttf"),
+     c.txt("Free on Google Play", 58, "white", "(w-text_w)/2", 1250, "Outfit-Bold.ttf"),
      c.txt("18+ only. Drink responsibly.", 40, "white", "(w-text_w)/2", 1740, "Outfit-Regular.ttf")]
 c.fx("whoosh", c.t, 0.5)
 c.seg(src, T["r3"] + 0.5, 2.8, speed=0.6, crop=CROP, pre="boxblur=18:2,eq=brightness=-0.35", post=e)

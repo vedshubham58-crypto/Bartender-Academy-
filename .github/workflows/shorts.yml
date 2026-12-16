@@ -19,7 +19,7 @@ on:
         default: ""
       cta:
         description: Line on the end card
-        default: Coming soon on Google Play
+        default: Free on Google Play
   push:
     paths: ["tools/make_shorts.py", "godot/tests/promo.gd", ".github/workflows/shorts.yml"]
 
@@ -28,8 +28,7 @@ permissions:
 
 env:
   GODOT_VERSION: "4.5.1"
-  # Change to "Free on Google Play" on launch day.
-  DEFAULT_CTA: Coming soon on Google Play
+  DEFAULT_CTA: Free on Google Play
 
 jobs:
   shorts:

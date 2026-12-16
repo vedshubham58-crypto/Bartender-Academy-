@@ -76,7 +76,7 @@ e = [c.txt(f"BEAT {final:.2f} SECONDS?", 64, NEON, "(w-text_w)/2", 470, "Boldons
      c.txt("Comment your time", 60, "white", "(w-text_w)/2", 590, "Outfit-Bold.ttf"),
      c.txt("BARTENDER:", 92, "white", "(w-text_w)/2", 820, "Boldonse-Regular.ttf"),
      c.txt("COCKTAIL ACADEMY", 74, GOLD, "(w-text_w)/2", 950, "Boldonse-Regular.ttf"),
-     c.txt("Coming soon on Google Play", 58, "white", "(w-text_w)/2", 1300, "Outfit-Bold.ttf"),
+     c.txt("Free on Google Play", 58, "white", "(w-text_w)/2", 1300, "Outfit-Bold.ttf"),
      c.txt("18+ only. Drink responsibly.", 40, "white", "(w-text_w)/2", 1740, "Outfit-Regular.ttf")]
 c.fx("whoosh", c.t, 0.5)
 c.seg(src, react["at"] + 0.5, 2.8, speed=0.6, crop=CROP, pre="boxblur=18:2,eq=brightness=-0.35", post=e)

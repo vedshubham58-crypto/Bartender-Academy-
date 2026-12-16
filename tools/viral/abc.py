@@ -77,7 +77,7 @@ t0 = c.t
 a = abc[ai] + 0.3
 end = [c.txt("BARTENDER:", 92, "white", "(w-text_w)/2", 560, TITLE),
        c.txt("COCKTAIL ACADEMY", 74, GOLD, "(w-text_w)/2", 690, TITLE),
-       c.txt("Coming soon on Google Play", 58, "white", "(w-text_w)/2", 1180, "Outfit-Bold.ttf"),
+       c.txt("Free on Google Play", 58, "white", "(w-text_w)/2", 1180, "Outfit-Bold.ttf"),
        c.txt("Got it right? Tell us below", 50, "white", "(w-text_w)/2", 1270, "Outfit-Bold.ttf"),
        c.txt("18+ only. Drink responsibly.", 40, "white", "(w-text_w)/2", 1740, "Outfit-Regular.ttf")]
 c.fx("whoosh", t0, 0.5)

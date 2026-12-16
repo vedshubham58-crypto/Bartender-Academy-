@@ -52,7 +52,7 @@ const WHATIF := [
 	["Now let's do it properly. Right glass, perfect pours, under thirty seconds...", 0.0,
 		"The secret Legendary Serve! Confetti, big tips, and the whole bar cheers."],
 ]
-const WHATIF_END := "Can you unlock it? Bartender: Cocktail Academy. Coming soon on Google Play."
+const WHATIF_END := "Can you unlock it? Bartender: Cocktail Academy. Free on Google Play."
 ## regulars: the narrator over each guest (approved 2026-11-16, for a Sidecar then a Spritz)
 ## [order line index, narration with the order, narration while making, after line index, narration after]
 const REGULARS_SCRIPT := [
@@ -72,7 +72,7 @@ const ABC := {
 	"old_fashioned": [{"garnish": "lime_wheel"}, {}, {"ice": "crushed"}],
 	"espresso_martini": [{"garnish": "cherry"}, {"garnish": "mint_sprig"}, {}],
 }
-const REGULARS_END := "Which one is yours? Bartender: Cocktail Academy. Coming soon on Google Play."
+const REGULARS_END := "Which one is yours? Bartender: Cocktail Academy. Free on Google Play."
 
 ## Camera spots around the bar: [from, to, look at, fov]. The camera drifts from "from" to "to"
 ## over the shot, so nothing is ever a dead still.
