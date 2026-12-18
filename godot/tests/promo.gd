@@ -24,7 +24,7 @@ extends "res://tests/app_test.gd"
 ## stats file, and quits.
 
 var opts := {"drinks": "mojito,margarita", "theme": "warm", "skin": "steel", "bartender": "remy",
-	"stats": "", "format": "pov", "portrait": "0"}
+	"stats": "", "format": "pov", "portrait": "0", "venue": "rooftop"}
 var pcam: Camera3D
 ## portrait clips (9:16 straight from the game, no blurred box): your own view through a camera
 ## riding on the game's camera, with the screen's buttons and texts off (the edit adds its own)
@@ -121,6 +121,7 @@ func _ready() -> void:
 	Save.bartender = opts.bartender
 	Save.light_theme = opts.theme
 	Save.tool_skin = opts.skin
+	Save.venue = opts.venue
 	main = load("res://scenes/main.tscn").instantiate()
 	main.guests_leave = false # the clip serves the same seats
 	add_child(main)
