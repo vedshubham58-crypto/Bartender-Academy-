@@ -17,6 +17,8 @@ extends "res://tests/app_test.gd"
 ##   regulars   comedy: guests every bartender knows ("Strong, but not too strong")
 ##   abc        "Only one is right": the same drink three times, two with one thing wrong (A, B, C);
 ##              each finished glass gets a close-up ("abc" events) for the 3-way split screen
+##   tier       "Tier list": several different drinks, each finished glass gets the same close-up
+##              as abc, for a ranking edit
 ##   whatif     "What happens if...": way too much spirit (steam out of the ears), far too little
 ##              (a green "yuck"), then a flawless fast drink for the secret Legendary Serve.
 ##              Narration lines go to the stats file as "vo" events for the voiceover.
@@ -266,7 +268,7 @@ func _ready() -> void:
 			_say("Make it at home: full recipe in the caption", 2.6, 0.2)
 		elif f == "guess":
 			answer = d.name
-		if f == "abc":
+		if f == "abc" or f == "tier":
 			made.append({"id": ids[k], "name": d.name, "method": d.get("method", ""), "home": d.get("home", [])})
 			await _secs(0.8)
 			continue
@@ -332,7 +334,7 @@ func _process(delta: float) -> void:
 			if not st.is_empty():
 				st[-1].end = _now()
 			_cut("slide%d" % _serving_to, 3.0)
-		elif f not in ["pov", "day1", "day30", "abc"]: # split screen: stay in your own view, no giant guest hands
+		elif f not in ["pov", "day1", "day30", "abc", "tier"]: # split screen: stay in your own view, no giant guest hands
 			_cut("slide%d" % _serving_to if f == "cinematic" else "guest%d" % _serving_to, 3.2)
 	# your bartender has no head in your own view; outside views need it back
 	var sk: Skeleton3D = main.me.s
@@ -383,7 +385,7 @@ func _process(delta: float) -> void:
 ## Spot-the-mistake and guess-the-cocktail: a slow close-up of the finished drink on the mat
 ## before it goes out.
 func _before_serve() -> void:
-	if opts.format == "abc":
+	if opts.format == "abc" or opts.format == "tier":
 		_close = main.glass_node
 		_cut("close", 3.0)
 		events.append({"at": _now(), "end": _now() + 3.0, "kind": "abc", "text": ""})
@@ -414,7 +416,7 @@ func _between_steps() -> void:
 			await _secs(0.4)
 		"mistake":
 			await _secs(0.7)
-		"abc":
+		"abc", "tier":
 			await _secs(0.3)
 
 
@@ -457,7 +459,7 @@ func _on_step(cur: Dictionary) -> void:
 				_cut("top" if s.t != "rim" else "low", 3.0)
 			else:
 				_pov()
-		"abc":
+		"abc", "tier":
 			_pov()
 		"guest", "regulars":
 			# your own view all the way through the making: from outside there is no bartender
