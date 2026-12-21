@@ -6,6 +6,7 @@ ab=[e for e in st["events"] if e["kind"]=="abc"]
 assert len(ab)==5, ab
 # drink order as rendered, tier per drink
 D=[("MOSCOW MULE","C",3),("COSMOPOLITAN","A",1),("TEQUILA SUNRISE","B",2),("ESPRESSO MARTINI","A",1),("LONG ISLAND","S",0)]
+WORD={"S":"HARDEST","A":"HARD","B":"MEDIUM","C":"EASY"}
 TCOL={"S":"0xFF4F5E","A":"0xFF9F3C","B":"0xFFD23C","C":"0x3CFF7A"}
 CROP=tuple(int(x) for x in os.environ.get("CROP","1000,889,210,775").split(","))
 TH=tuple(int(x) for x in os.environ.get("TH","560,560,430,880").split(","))
@@ -43,18 +44,20 @@ for i,(name,tier,row) in enumerate(D):
     g+=f";[{cur}][{i+2}:v]overlay={x}:{y}:enable='gte(t,{at:.2f})'[v{i+1}]"; cur=f"v{i+1}"
     fl.append(txt(name,72,"white","(w-text_w)/2",1010,en=f"between(t,{T:.2f},{T+2.4:.2f})"))
     fl.append(f"drawbox=x=340:y=440:w=400:h=250:color={TCOL[tier]}:t=fill:enable='between(t,{at:.2f},{T+2.4:.2f})'")
-    fl.append(txt(f"{tier} TIER",96,"black","(w-text_w)/2",500,"Boldonse-Regular.ttf",f"between(t,{at:.2f},{T+2.4:.2f})",0))
+    fl.append(txt(f"{tier} TIER",96,"black","(w-text_w)/2",470,"Boldonse-Regular.ttf",f"between(t,{at:.2f},{T+2.4:.2f})",0))
+    fl.append(txt(WORD[tier],58,"black","(w-text_w)/2",600,en=f"between(t,{at:.2f},{T+2.4:.2f})",bw=0))
     sfx+= [("whoosh",T,0.5),("boom" if tier=="S" else "pop",at,0.9 if tier=="S" else 0.8)]
 # title bar + hook + final
 fl=[txt("BARTENDER TIER LIST",50,"white","(w-text_w)/2",30,"Boldonse-Regular.ttf"),
     txt("HARDEST COCKTAILS TO MAKE",54,"0xFFC93C","(w-text_w)/2",106)]+fl
 fl+=[ "drawbox=x=0:y=470:w=1080:h=300:color=0x0d0a14@0.8:t=fill:enable='lt(t,1.5)'",
-    txt("RANKING COCKTAILS",62,"white","(w-text_w)/2",510,"Boldonse-Regular.ttf","lt(t,1.5)"),
-    txt("BY HOW HARD THEY ARE",62,"0xFFC93C","(w-text_w)/2",640,"Boldonse-Regular.ttf","lt(t,1.5)"),
+    txt("HOW HARD TO MAKE?",62,"white","(w-text_w)/2",510,"Boldonse-Regular.ttf","lt(t,1.5)"),
+    txt("S = HARDEST, C = EASIEST",62,"0xFFC93C","(w-text_w)/2",640,"Boldonse-Regular.ttf","lt(t,1.5)"),
     "drawbox=x=0:y=430:w=1080:h=360:color=0x0d0a14@0.85:t=fill:enable='gte(t,13.5)'",
     txt("AGREE OR WRONG?",64,"white","(w-text_w)/2",470,"Boldonse-Regular.ttf","gte(t,13.5)"),
     txt("FIX MY TIER LIST",64,"0xFFC93C","(w-text_w)/2",590,"Boldonse-Regular.ttf","gte(t,13.5)"),
     txt("IN THE COMMENTS",56,"white","(w-text_w)/2",705,en="gte(t,13.5)")]
+fl+=[txt("HARDEST",58,"0xFF4F5E","1040-text_w",TOP+50),txt("EASIEST",58,"0x3CFF7A","1040-text_w",TOP+3*RH+50)]
 sfx.append(("ding",13.55,0.8))
 g+=f";[{cur}]"+",".join(fl)+",fps=30,format=yuv420p[v]"
 run(["ffmpeg","-v","error","-y"]+ins+["-filter_complex",g,"-map","[v]","-t","16.1","-c:v","libx264","-crf","17","-preset","fast",W+"main.mp4"])
