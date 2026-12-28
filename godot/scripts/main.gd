@@ -128,7 +128,11 @@ var _float := {} ## a layer being poured over the spoon
 var _blend := {}
 var _flame := {}
 var _flip := {}
-var _last_pause_ad := -999.0
+## Between-shift full-screen ads: never after the first shift of a session, and at
+## most one every 3 minutes, so a player isn't hit by an ad after every 90 s round.
+var _shifts_this_session := 0
+var _last_shift_ad_ms := -10000000
+const SHIFT_AD_GAP_MS := 180000
 var title_font: FontVariation
 
 
@@ -2175,7 +2179,13 @@ func _end_shift() -> void:
 	in_shift = false
 	_end_drink(false)
 	hud.visible = false
-	Ads.show_interstitial(_shift_summary)
+	_shifts_this_session += 1
+	var now := Time.get_ticks_msec()
+	if _shifts_this_session >= 2 and now - _last_shift_ad_ms >= SHIFT_AD_GAP_MS:
+		_last_shift_ad_ms = now
+		Ads.show_interstitial(_shift_summary)
+	else:
+		_shift_summary()
 
 
 func _shift_summary() -> void:
@@ -2554,10 +2564,7 @@ func pause_shift() -> void:
 			if g.bubble:
 				g.bubble.visible = false
 		show_menu(), 22, Color(0.25, 0.2, 0.3)))
-	# a full-screen ad when pausing, at most every 2 minutes
-	if time - _last_pause_ad > 120.0:
-		_last_pause_ad = time
-		Ads.show_interstitial(func(): pass)
+	# (no ad on pause: AdMob does not allow full-screen ads in the middle of a round)
 
 
 func _resume_shift() -> void:
