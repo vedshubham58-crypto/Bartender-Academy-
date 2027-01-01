@@ -26,7 +26,7 @@ extends "res://tests/app_test.gd"
 ## stats file, and quits.
 
 var opts := {"drinks": "mojito,margarita", "theme": "warm", "skin": "steel", "bartender": "remy",
-	"stats": "", "format": "pov", "portrait": "0", "venue": "rooftop"}
+	"stats": "", "format": "pov", "portrait": "0", "venue": "rooftop", "mocktail": "0"}
 var pcam: Camera3D
 ## portrait clips (9:16 straight from the game, no blurred box): your own view through a camera
 ## riding on the game's camera, with the screen's buttons and texts off (the edit adds its own)
@@ -118,7 +118,8 @@ func _ready() -> void:
 	Save.trained = "--training" not in OS.get_cmdline_user_args()
 	Save.shifts = 3
 	Save.unlocked = Recipes.DRINKS.size()
-	Save.mocktail = false
+	Save.mocktail = opts.mocktail == "1"
+	Save.gift_day = Save.day_key() # no tips-jar popup over the clip
 	Save.sound = true
 	Save.bartender = opts.bartender
 	Save.light_theme = opts.theme
