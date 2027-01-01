@@ -115,6 +115,7 @@ end=",".join([txt("Doing Dry January?",70,"white",260,"Outfit-Bold.ttf"),txt("Wh
   txt("Mocktail mode inside",48,"white",1320,"Outfit-Bold.ttf"),txt("18+ only. Drink responsibly.",40,"white",1740,"Outfit-Regular.ttf")])
 add(game(D30,r["end"],3.9,pre="boxblur=20:2,eq=brightness=-0.32,"+end),3.9,voice=[(9,0.1)],fx=[("whoosh",0,0.5)])
 total=T[0]
+if os.environ.get("NOVO"): vo=[]   # text-only version: music + sfx, captions carry the story
 open(O+"l.txt","w").write("".join(f"file '{p}'\n" for p in parts))
 run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",O+"l.txt","-c","copy",O+"video.mp4"])
 ins=["-i",O+"video.mp4","-i",AUD+"music_party.ogg"]
